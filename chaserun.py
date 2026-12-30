@@ -30,7 +30,6 @@ def find_path(start, goal, columns, rows, blocked):
         dx = abs(cell[0] - goal[0])
         dy = abs(cell[1] - goal[1])
         return max(dx, dy) + (math.sqrt(2) - 1) * min(dx, dy)
-
     while frontier:
         _, current = heapq.heappop(frontier)
         if current == goal:
@@ -40,7 +39,6 @@ def find_path(start, goal, columns, rows, blocked):
                 path.append(current)
             path.reverse()
             return path
-
         for dx in (-1, 0, 1):
             for dy in (-1, 0, 1):
                 if dx == 0 and dy == 0:
@@ -55,7 +53,6 @@ def find_path(start, goal, columns, rows, blocked):
                         continue
                     if (current[0], current[1] + dy) in blocked:
                         continue
-
                 step_cost = math.sqrt(2) if dx and dy else 1.0
                 new_cost = cost_so_far[current] + step_cost
                 if new_cost >= cost_so_far.get(neighbor, math.inf):
@@ -65,10 +62,7 @@ def find_path(start, goal, columns, rows, blocked):
                 heapq.heappush(
                     frontier, (new_cost + heuristic(neighbor), neighbor)
                 )
-
     return []
-
-
 class GameView(arcade.Window):
     def __init__(self):
         super().__init__(WINDOW_WIDTH, WINDOW_HEIGHT, WINDOW_TITLE)
@@ -79,22 +73,17 @@ class GameView(arcade.Window):
         self.winner = None
         self.remaining_time = SURVIVAL_TIME
         self._pressed_keys = set()
-
     def on_update(self, delta_time):
         if self.game_over:
             return super().on_update(delta_time)
-
         if self.player_sprite1 is None or self.player_sprite2 is None:
             return super().on_update(delta_time)
-
         if self.single_player:
             self.ai_control(self.player_sprite2, self.player_sprite1)
-
         self.physics_player1.update()
         self.physics_player2.update()
         self.keep_in_rectangle(self.player_sprite1)
         self.keep_in_rectangle(self.player_sprite2)
-
         if arcade.check_for_collision(self.player_sprite1, self.player_sprite2):
             self.winner = "Chaser wins!"
             self.game_over = True
@@ -103,13 +92,13 @@ class GameView(arcade.Window):
             if self.remaining_time == 0:
                 self.winner = "Runner wins!"
                 self.game_over = True
-
         return super().on_update(delta_time)
-
     def setup(self):
         self.background_color = arcade.csscolor.BLACK
-        self.player_sprite1 = arcade.Sprite(
-            "Pasted image.png", scale=0.2 * GAME_SCALE
+        self.player_sprite1 =  arcade.Sprite(
+            ":resources:images/animated_characters/male_adventurer/"
+            "maleAdventurer_idle.png",
+            scale=GAME_SCALE,
         )
         self.player_sprite1.center_x = WINDOW_WIDTH / 2
         self.player_sprite1.center_y = WINDOW_HEIGHT / 1.35
@@ -222,7 +211,6 @@ class GameView(arcade.Window):
         ):
             self._pressed_keys.add(symbol)
             self._update_player_velocity(self.player_sprite2, PLAYER2_SPEED, True)
-
         return super().on_key_press(symbol, modifiers)
     def on_key_release(self, symbol, modifiers):
         self._pressed_keys.discard(symbol)
@@ -280,12 +268,10 @@ class GameView(arcade.Window):
         columns = int((max_x - min_x) // GRID_CELL_SIZE) + 1
         rows = int((max_y - min_y) // GRID_CELL_SIZE) + 1
         return min_x, min_y, columns, rows
-
     def _build_navigation_grid(self):
         ai_sprite = self.player_sprite2
         if ai_sprite is None:
             raise RuntimeError("The computer player must be initialized first.")
-
         min_x, min_y, columns, rows = self._grid_position(ai_sprite)
         clearance = (
             OBSTACLE_RADIUS
@@ -309,11 +295,9 @@ class GameView(arcade.Window):
             for row in range(rows)
             if (column, row) not in self.blocked_cells
         ]
-
     def ai_control(self, ai_sprite, target_sprite, speed=AI_SPEED):
         min_x, min_y, columns, rows = self._grid_position(ai_sprite)
         blocked = self.blocked_cells
-
         def to_cell(sprite):
             column = round((sprite.center_x - min_x) / GRID_CELL_SIZE)
             row = round((sprite.center_y - min_y) / GRID_CELL_SIZE)
